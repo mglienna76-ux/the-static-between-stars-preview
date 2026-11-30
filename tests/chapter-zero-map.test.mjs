@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import {freshState,step,ROOMS,ROUTES} from "../chapter-zero/core.mjs";
+import {freshState,migrate,step,ROOMS,ROUTES} from "../chapter-zero/core.mjs";
 import {viewMarkup} from "../chapter-zero/ui.mjs";
 
 assert.deepEqual(Object.keys(ROOMS).sort(),["archive","basement","cemetery","church","rectory"]);
@@ -65,8 +65,19 @@ r=step(s,"Go to basement","map-9");
 assert.equal(r.state.location,"basement");
 assert.equal(r.state.minute,1127);
 
-const restored=structuredClone(r.state);
+// Exercise the same JSON boundary used by browser storage instead of an
+// in-memory clone. This is the automated counterpart to reload smoke MAP-B08.
+const restored=migrate(JSON.parse(JSON.stringify(r.state)));
+assert.equal(restored.location,"basement");
+assert.equal(restored.minute,1127);
 assert.deepEqual(restored.knownRooms,r.state.knownRooms);
 assert.deepEqual(restored.knownRoutes,r.state.knownRoutes);
 assert.deepEqual(restored.access,r.state.access);
+const restoredMap=viewMarkup("Map",restored);
+assert(restoredMap.includes("St. Bartholomew&#39;s"));
+assert(restoredMap.includes("Rectory"));
+assert(restoredMap.includes("Cemetery"));
+assert(restoredMap.includes("Church Basement"));
+assert(restoredMap.includes("Parish Archive"));
+console.log("CHAPTER ZERO MAP PERSISTENCE 10/10");
 console.log("CHAPTER ZERO MAP 39/39");
