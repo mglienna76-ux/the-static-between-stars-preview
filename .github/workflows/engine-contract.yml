@@ -1,6 +1,9 @@
 name: Engine 0.3 Certification
 "on":
   workflow_dispatch:
+  pull_request:
+    branches:
+      - chapter-zero-phase2
   push:
     branches:
       - main
